@@ -37,12 +37,17 @@ bool hasLoadedNewerOpenGLFunctions() {
 void loadNewerOpenGLFunctions() {
     glMultiDrawElementsIndirect = glGetProcAddress("glMultiDrawElementsIndirect");
     glMultiDrawArraysIndirect = glGetProcAddress("glMultiDrawArraysIndirect");
+    glDrawArraysIndirect = glGetProcAddress("glDrawArraysIndirect");
     glDispatchCompute = glGetProcAddress("glDispatchCompute");
     glSpecializeShader = glGetProcAddress("glSpecializeShader");
     glGetProgramResourceIndex = glGetProcAddress("glGetProgramResourceIndex");
     glShaderStorageBlockBinding = glGetProcAddress("glShaderStorageBlockBinding");
 
     loaded = true;
+}
+
+bool hasRequiredOpenGLFunctions() {
+    return glDispatchCompute && glGetProgramResourceIndex && glShaderStorageBlockBinding;
 }
 
 static int storedVAO;
