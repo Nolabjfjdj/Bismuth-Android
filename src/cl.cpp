@@ -1,6 +1,7 @@
-#include "cl.hpp"
-
 using namespace geode::prelude;
+
+#if !defined(__ANDROID__)
+
 
 #define CL_NO_CORE_PROTOTYPES
 #define CL_TARGET_OPENCL_VERSION 310
@@ -181,6 +182,18 @@ isize getGPUCoreCount() {
 
     return gpuCoreCount;
 }
+
+#else
+
+isize getGPUCoreCount() {
+    int setting = Mod::get()->getSettingValue<int>("gpu_core_count");
+    if (setting != 0)
+        return setting;
+
+    return -1;
+}
+
+#endif
 
 $on_mod(Loaded) {
     getGPUCoreCount();
