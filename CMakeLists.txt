@@ -50,6 +50,10 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(glm glslang OpenCL-Headers)
 
 target_link_libraries(${PROJECT_NAME} glm::glm glslang::glslang OpenCL::Headers)
+
+if (ANDROID)
+    target_link_libraries(${PROJECT_NAME} EGL)
+endif()
 target_include_directories(${PROJECT_NAME} PRIVATE src)
 
 # Other Geode stuff
