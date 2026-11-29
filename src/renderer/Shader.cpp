@@ -196,7 +196,11 @@ static std::optional<std::string> preprocessShaderFile(const asp::fs::Path& path
     if (!isNVidiaGPU())
         removeLinesStartingWith(codeOut, "#line");
 
+#if defined(__ANDROID__)
+    return "#version 310 es\nprecision highp float;\nprecision highp int;\n" + codeOut;
+#else
     return "#version 430\n" + codeOut;
+#endif
 }
 
 static bool isShaderSuccessOrPrintError(u32 shader, i32 type) {
