@@ -1,3 +1,5 @@
+#include "common.hpp"
+
 using namespace geode::prelude;
 
 #if !defined(__ANDROID__)
