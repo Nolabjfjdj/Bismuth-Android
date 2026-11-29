@@ -1,5 +1,9 @@
 #include "Buffer.hpp"
 
+#if defined(__ANDROID__)
+#include <GLES3/gl3.h>
+#endif
+
 using namespace geode::prelude;
 
 Buffer::~Buffer() {
@@ -20,7 +24,15 @@ void Buffer::read(void* data, usize size, usize offset) {
     glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &previouslyBoundBuffer);
 
     glBindBuffer(GL_ARRAY_BUFFER, id);
+#if defined(__ANDROID__)
+    void* mapped = glMapBufferRange(GL_ARRAY_BUFFER, offset, size, GL_MAP_READ_BIT);
+    if (mapped) {
+        memcpy(data, mapped, size);
+        glUnmapBuffer(GL_ARRAY_BUFFER);
+    }
+#else
     glGetBufferSubData(GL_ARRAY_BUFFER, offset, size, data);
+#endif
 
     glBindBuffer(GL_ARRAY_BUFFER, previouslyBoundBuffer);
 }
@@ -77,7 +89,9 @@ UPtr<Buffer> Buffer::create(const char* name, usize size, GLenum usage) {
     u32 buffer;
     glGenBuffers(1, &buffer);
 
+#if !defined(__ANDROID__)
     glObjectLabel(GL_BUFFER, buffer, strlen(name), name);
+#endif
 
     i32 previouslyBoundBuffer;
     glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &previouslyBoundBuffer);
