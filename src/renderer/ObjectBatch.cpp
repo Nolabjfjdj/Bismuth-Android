@@ -265,12 +265,30 @@ void ObjectBatch::draw(const LayerKey& layer) {
     else
         ccGLBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
+#if defined(__ANDROID__)
+    if (glMultiDrawArraysIndirect) {
+        glMultiDrawArraysIndirect(
+            GL_TRIANGLES,
+            (void*)(range.offset * sizeof(DrawCommand)),
+            range.count,
+            sizeof(DrawCommand)
+        );
+    } else {
+        for (u32 i = 0; i < range.count; i++) {
+            glDrawArraysIndirect(
+                GL_TRIANGLES,
+                (void*)((range.offset + i) * sizeof(DrawCommand))
+            );
+        }
+    }
+#else
     glMultiDrawArraysIndirect(
         GL_TRIANGLES,
         (void*)(range.offset * sizeof(DrawCommand)),
         range.count,
         sizeof(DrawCommand)
     );
+#endif
 }
 
 void ObjectBatch::predraw() {
