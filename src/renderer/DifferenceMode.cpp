@@ -1,5 +1,5 @@
 #include "Geode/cocos/CCDirector.h"
-#include "Geode/cocos/platform/win32/CCGL.h"
+#include "Geode/cocos/platform/CCGL.h"
 #include "Renderer.hpp"
 #include <Geode/binding/Standalones.hpp>
 #include <cstddef>
@@ -11,6 +11,9 @@ DifferenceMode::~DifferenceMode() {
 }
 
 void DifferenceMode::drawSceneHook() {
+#if defined(__ANDROID__)
+    return;
+#else
     auto currentSize = CCDirector::get()->getOpenGLView()->getWindowedSize();
 
     if (lastSize != currentSize) {
@@ -56,6 +59,7 @@ void DifferenceMode::drawSceneHook() {
     restoreVAO();
 
     CCDirector::get()->getOpenGLView()->swapBuffers();
+#endif
 }
 
 static u32 createFramebufferTexture(u32 width, u32 height) {
