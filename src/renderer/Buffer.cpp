@@ -7,12 +7,16 @@
 using namespace geode::prelude;
 
 Buffer::~Buffer() {
+#if defined(__ANDROID__)
+    delete[] mappedData;
+#else
     if (shouldMap) {
         bindAs(GL_ARRAY_BUFFER);
         glUnmapBuffer(GL_ARRAY_BUFFER);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     } else
         delete[] mappedData;
+#endif
     glDeleteBuffers(1, &id);
 }
 
@@ -53,24 +57,32 @@ void Buffer::write(void* data, usize size, usize offset) {
 void* Buffer::map(i32 type) {
     if (mappedData) return nullptr;
 
+#if defined(__ANDROID__)
+    mappedData = new u8[size];
+#else
     if (shouldMap) {
         bindAs(GL_ARRAY_BUFFER);
         mappedData = (u8*)glMapBuffer(GL_ARRAY_BUFFER, type);
     } else {
         mappedData = new u8[size];
     }
+#endif
     return mappedData;
 }
 
 void Buffer::unmap() {
     if (!mappedData) return;
 
+#if defined(__ANDROID__)
+    delete[] mappedData;
+#else
     if (shouldMap) {
         bindAs(GL_ARRAY_BUFFER);
         glUnmapBuffer(GL_ARRAY_BUFFER);
     } else {
         delete[] mappedData;
     }
+#endif
     mappedData = nullptr;
 }
 
