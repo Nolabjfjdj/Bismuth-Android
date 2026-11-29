@@ -77,12 +77,16 @@ void Buffer::unmap() {
 void Buffer::flush(usize offset, usize size) {
     if (!mappedData) return;
 
+#if defined(__ANDROID__)
+    write(mappedData + offset, size, offset);
+#else
     if (shouldMap) {
         bindAs(GL_ARRAY_BUFFER);
         glFlushMappedBufferRange(GL_ARRAY_BUFFER, offset, size);
     } else {
         write(mappedData + offset, size, offset);
     }
+#endif
 }
 
 UPtr<Buffer> Buffer::create(const char* name, usize size, GLenum usage) {
