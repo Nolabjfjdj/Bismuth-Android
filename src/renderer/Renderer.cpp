@@ -17,6 +17,11 @@
 #include <Geode/binding/RingObject.hpp>
 #include "profiler.hpp"
 #include "ObjectSorter.hpp"
+#include "../gl.hpp"
+#if defined(__ANDROID__)
+#include <GLES3/gl31.h>
+#include <cstdio>
+#endif
 
 using namespace geode::prelude;
 
@@ -50,6 +55,21 @@ bool Renderer::init(PlayLayer* layer, CCArray* levelObjects) {
         return false;
     currentRenderer = this;
     
+#if defined(__ANDROID__)
+    const char* versionString = (const char*)glGetString(GL_VERSION);
+    int glMajor = 0;
+    int glMinor = 0;
+    if (!versionString || std::sscanf(versionString, "OpenGL ES %d.%d", &glMajor, &glMinor) != 2 ||
+        glMajor < 3 || (glMajor == 3 && glMinor < 1)) {
+        Notification::create(
+            "Bismuth requires OpenGL ES 3.1 or newer",
+            NotificationIcon::Error,
+            5.0f
+        )->show();
+        log::error("Device doesn't support OpenGL ES 3.1. OpenGL Version: {}", versionString ? versionString : "unknown");
+        return false;
+    }
+#else
     if (!isOpenGLAtLeastVersion(4, 3)) {
         Notification::create(
             "Your device doesn't support the required OpenGL 4.3\nPlease update your drivers",
@@ -59,9 +79,20 @@ bool Renderer::init(PlayLayer* layer, CCArray* levelObjects) {
         log::error("Device doesn't support OpenGL 4.3. OpenGL Version: {}", (const char*)glGetString(GL_VERSION));
         return false;
     }
+#endif
 
     if (!hasLoadedNewerOpenGLFunctions())
         loadNewerOpenGLFunctions();
+
+    if (!hasRequiredOpenGLFunctions()) {
+        Notification::create(
+            "Your device is missing required OpenGL functions",
+            NotificationIcon::Error,
+            5.0f
+        )->show();
+        log::error("Required OpenGL functions are unavailable");
+        return false;
+    }
 
     this->layer = layer;
     
