@@ -1,6 +1,9 @@
 #pragma once
 
 #include <Geode/cocos/platform/CCGL.h>
+#if defined(__ANDROID__)
+#include <GLES3/gl31.h>
+#endif
 
 /*
     This file adds the required OpenGL 4.3 functions as
